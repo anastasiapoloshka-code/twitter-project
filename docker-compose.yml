@@ -7,7 +7,7 @@ services:
       - "8000:8000"
     environment:
       DATABASE_URL: postgresql://Nastya@host.docker.internal:5432/users_db
-      SECRET_KEY: local-development-secret-change-later
+      SECRET_KEY: ${SECRET_KEY}
 
   subscription-service:
     build: ./subscription-service
@@ -17,7 +17,7 @@ services:
     environment:
       DATABASE_URL: postgresql://Nastya@host.docker.internal:5432/subscriptions_db
       USER_SERVICE_URL: http://user-service:8000
-      SECRET_KEY: local-development-secret-change-later
+      SECRET_KEY: ${SECRET_KEY}
 
   message-service:
     build: ./message-service
@@ -28,4 +28,4 @@ services:
       DATABASE_URL: postgresql://Nastya@host.docker.internal:5432/messages_db
       USER_SERVICE_URL: http://user-service:8000
       SUBSCRIPTION_SERVICE_URL: http://subscription-service:8010
-      SECRET_KEY: local-development-secret-change-later
+      SECRET_KEY: ${SECRET_KEY}

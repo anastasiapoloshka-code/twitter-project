@@ -13,7 +13,10 @@ app = FastAPI(title="MessageService")
 
 security = HTTPBearer()
 
-SECRET_KEY = "local-development-secret-change-later"
+SECRET_KEY = os.getenv("SECRET_KEY")
+
+if not SECRET_KEY:
+    raise RuntimeError("SECRET_KEY is not configured")
 ALGORITHM = "HS256"
 
 USER_SERVICE_URL = os.getenv(
