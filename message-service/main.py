@@ -8,7 +8,7 @@ import os
 
 from database import get_connection
 
-
+INTERNAL_API_KEY = os.getenv("INTERNAL_API_KEY")
 app = FastAPI(title="MessageService")
 
 security = HTTPBearer()
@@ -75,9 +75,12 @@ def get_user(user_id: int):
 def get_author_ids(user_id: int):
     try:
         response = httpx.get(
-            f"{SUBSCRIPTION_SERVICE_URL}/internal/users/{user_id}/subscriptions/authors",
-            timeout=5
-        )
+    f"{SUBSCRIPTION_SERVICE_URL}/internal/users/{user_id}/subscriptions/authors",
+    headers={
+        "X-Internal-API-Key": INTERNAL_API_KEY
+    },
+    timeout=5
+)
     except httpx.RequestError:
         raise HTTPException(503, "SubscriptionService unavailable")
 

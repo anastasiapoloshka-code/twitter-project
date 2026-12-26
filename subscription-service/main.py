@@ -1,9 +1,11 @@
 from fastapi import FastAPI, HTTPException, Depends
+from fastapi import FastAPI, HTTPException, Depends, Header
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 import psycopg
 import httpx
 import jwt
 import os
+import secrets
 
 from database import get_connection
 
@@ -211,7 +213,24 @@ def get_my_subscriptions(
 
 
 @app.get("/internal/users/{user_id}/subscriptions/authors")
-def get_subscription_authors(user_id: int):
+def get_subscription_authors(
+    user_id: int,
+    x_internal_api_key: str | None = Header(None)
+):
+    expected_key = os.getenv("INTERNAL_API_KEY")
+
+    if (
+    not expected_key
+    or not x_internal_api_key
+    or not secrets.compare_digest(
+        x_internal_api_key,
+        expected_key
+    )
+    ):
+        raise HTTPException(
+        status_code=403,
+        detail="Forbidden"
+    )
 
     with get_connection() as conn:
         with conn.cursor() as cursor:

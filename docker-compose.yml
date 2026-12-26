@@ -6,7 +6,7 @@ services:
     ports:
       - "8000:8000"
     environment:
-      DATABASE_URL: postgresql://Nastya@host.docker.internal:5432/users_db
+      DATABASE_URL: postgresql://${POSTGRES_USER}@host.docker.internal:5432/users_db
       SECRET_KEY: ${SECRET_KEY}
 
   subscription-service:
@@ -15,9 +15,10 @@ services:
     ports:
       - "8010:8010"
     environment:
-      DATABASE_URL: postgresql://Nastya@host.docker.internal:5432/subscriptions_db
+      DATABASE_URL: postgresql://${POSTGRES_USER}@host.docker.internal:5432/subscriptions_db
       USER_SERVICE_URL: http://user-service:8000
       SECRET_KEY: ${SECRET_KEY}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY}
 
   message-service:
     build: ./message-service
@@ -25,7 +26,8 @@ services:
     ports:
       - "8002:8002"
     environment:
-      DATABASE_URL: postgresql://Nastya@host.docker.internal:5432/messages_db
+      DATABASE_URL: postgresql://${POSTGRES_USER}@host.docker.internal:5432/messages_db
       USER_SERVICE_URL: http://user-service:8000
       SUBSCRIPTION_SERVICE_URL: http://subscription-service:8010
       SECRET_KEY: ${SECRET_KEY}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY}
