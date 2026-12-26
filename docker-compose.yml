@@ -1,0 +1,31 @@
+services:
+
+  user-service:
+    build: ./user-service
+    container_name: twitter-user-service
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://Nastya@host.docker.internal:5432/users_db
+      SECRET_KEY: local-development-secret-change-later
+
+  subscription-service:
+    build: ./subscription-service
+    container_name: twitter-subscription-service
+    ports:
+      - "8010:8010"
+    environment:
+      DATABASE_URL: postgresql://Nastya@host.docker.internal:5432/subscriptions_db
+      USER_SERVICE_URL: http://user-service:8000
+      SECRET_KEY: local-development-secret-change-later
+
+  message-service:
+    build: ./message-service
+    container_name: twitter-message-service
+    ports:
+      - "8002:8002"
+    environment:
+      DATABASE_URL: postgresql://Nastya@host.docker.internal:5432/messages_db
+      USER_SERVICE_URL: http://user-service:8000
+      SUBSCRIPTION_SERVICE_URL: http://subscription-service:8010
+      SECRET_KEY: local-development-secret-change-later

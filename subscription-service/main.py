@@ -3,6 +3,7 @@ from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 import psycopg
 import httpx
 import jwt
+import os
 
 from database import get_connection
 
@@ -14,7 +15,10 @@ security = HTTPBearer()
 SECRET_KEY = "local-development-secret-change-later"
 ALGORITHM = "HS256"
 
-USER_SERVICE_URL = "http://127.0.0.1:8000"
+USER_SERVICE_URL = os.getenv(
+    "USER_SERVICE_URL",
+    "http://127.0.0.1:8000"
+)
 
 
 def get_current_user(

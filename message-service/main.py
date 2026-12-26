@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field
 import psycopg
 import httpx
 import jwt
+import os
 
 from database import get_connection
 
@@ -15,8 +16,15 @@ security = HTTPBearer()
 SECRET_KEY = "local-development-secret-change-later"
 ALGORITHM = "HS256"
 
-USER_SERVICE_URL = "http://127.0.0.1:8000"
-SUBSCRIPTION_SERVICE_URL = "http://127.0.0.1:8010"
+USER_SERVICE_URL = os.getenv(
+    "USER_SERVICE_URL",
+    "http://127.0.0.1:8000"
+)
+
+SUBSCRIPTION_SERVICE_URL = os.getenv(
+    "SUBSCRIPTION_SERVICE_URL",
+    "http://127.0.0.1:8010"
+)
 
 
 class MessageCreate(BaseModel):
