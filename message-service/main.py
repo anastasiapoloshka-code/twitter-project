@@ -156,6 +156,9 @@ def update_message(
     message: MessageUpdate,
     user_id: int = Depends(get_current_user)
 ):
+    user = get_user(user_id)
+    is_admin = user["role"] == "administrator"
+
     with get_connection() as conn:
         with conn.cursor() as cursor:
             cursor.execute(
@@ -163,10 +166,11 @@ def update_message(
                 UPDATE messages
                 SET text = %s,
                     updated_at = NOW()
-                WHERE id = %s AND author_id = %s
+                WHERE id = %s
+                  AND (author_id = %s OR %s = TRUE)
                 RETURNING id, text, author_id, created_at, updated_at
                 """,
-                (message.text, message_id, user_id)
+                (message.text, message_id, user_id, is_admin)
             )
 
             updated_message = cursor.fetchone()
@@ -174,7 +178,7 @@ def update_message(
     if updated_message is None:
         raise HTTPException(
             404,
-            "Message not found or you are not the author"
+            "Message not found or you are not allowed to edit it"
         )
 
     return updated_message
@@ -184,15 +188,19 @@ def delete_message(
     message_id: int,
     user_id: int = Depends(get_current_user)
 ):
+    user = get_user(user_id)
+    is_admin = user["role"] == "administrator"
+
     with get_connection() as conn:
         with conn.cursor() as cursor:
             cursor.execute(
                 """
                 DELETE FROM messages
-                WHERE id = %s AND author_id = %s
+                WHERE id = %s
+                  AND (author_id = %s OR %s = TRUE)
                 RETURNING id
                 """,
-                (message_id, user_id)
+                (message_id, user_id, is_admin)
             )
 
             deleted = cursor.fetchone()
@@ -200,7 +208,7 @@ def delete_message(
     if deleted is None:
         raise HTTPException(
             404,
-            "Message not found or you are not the author"
+            "Message not found or you are not allowed to delete it"
         )
 
     return {
@@ -212,6 +220,7 @@ def delete_message(
 @app.get("/feed")
 def get_feed(
     limit: int = 20,
+    before_id: int | None = None,
     user_id: int = Depends(get_current_user)
 ):
     if limit < 1 or limit > 100:
@@ -220,12 +229,19 @@ def get_feed(
             "Limit must be between 1 and 100"
         )
 
+    if before_id is not None and before_id < 1:
+        raise HTTPException(
+            422,
+            "before_id must be greater than 0"
+        )
+
     author_ids = get_author_ids(user_id)
 
     if not author_ids:
         return {
             "user_id": user_id,
-            "messages": []
+            "messages": [],
+            "next_before_id": None
         }
 
     with get_connection() as conn:
@@ -235,15 +251,21 @@ def get_feed(
                 SELECT id, text, author_id, created_at, updated_at
                 FROM messages
                 WHERE author_id = ANY(%s)
-                ORDER BY created_at DESC, id DESC
+                AND (%s::BIGINT IS NULL OR id < %s)
+                ORDER BY id DESC
                 LIMIT %s
                 """,
-                (author_ids, limit)
+                (author_ids, before_id, before_id, limit)
             )
 
             messages = cursor.fetchall()
 
+    next_before_id = (
+        messages[-1]["id"] if len(messages) == limit else None
+    )
+
     return {
         "user_id": user_id,
-        "messages": messages
+        "messages": messages,
+        "next_before_id": next_before_id
     }

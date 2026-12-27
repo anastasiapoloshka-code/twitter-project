@@ -71,10 +71,9 @@ class UserCreate(BaseModel):
     phone_number: str | None = None
     password: str
     role: Literal[
-        "user",
-        "producer",
-        "subscriber",
-        "administrator"
+    "user",
+    "producer",
+    "subscriber"
     ]
 
 class UserLogin(BaseModel):
