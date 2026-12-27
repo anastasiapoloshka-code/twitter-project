@@ -42,7 +42,6 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql
       - ./docker/init-databases.sh:/docker-entrypoint-initdb.d/init-databases.sh:ro
-      - ${HOME}/Documents/twitter-backups:/backups:ro
     healthcheck:
        test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d users_db"]
        interval: 5s
