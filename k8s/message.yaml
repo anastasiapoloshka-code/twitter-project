@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: message-service
+  namespace: twitter
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: message-service
+  template:
+    metadata:
+      labels:
+        app: message-service
+    spec:
+      containers:
+        - name: message-service
+          image: twitter-message-service:java-1.0
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8002
+          envFrom:
+            - secretRef:
+                name: twitter-secrets
+          env:
+            - name: DATABASE_URL
+              value: jdbc:postgresql://postgres:5432/messages_db
+            - name: USER_SERVICE_URL
+              value: http://user-service:8000
+            - name: SUBSCRIPTION_SERVICE_URL
+              value: http://subscription-service:8010
+            - name: JAVA_TOOL_OPTIONS
+              value: "-Xms128m -Xmx384m"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8002
+            initialDelaySeconds: 20
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8002
+            initialDelaySeconds: 40
+            periodSeconds: 10
+          resources:
+            requests:
+              memory: 256Mi
+              cpu: 250m
+            limits:
+              memory: 512Mi
+              cpu: "1"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: message-service
+  namespace: twitter
+spec:
+  selector:
+    app: message-service
+  ports:
+    - port: 8002
+      targetPort: 8002
+  type: ClusterIP

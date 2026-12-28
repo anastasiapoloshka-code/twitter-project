@@ -1,0 +1,45 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: twitter-ingress
+  namespace: twitter
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /users
+            pathType: Prefix
+            backend:
+              service:
+                name: user-service
+                port:
+                  number: 8000
+          - path: /health
+            pathType: Exact
+            backend:
+              service:
+                name: user-service
+                port:
+                  number: 8000
+          - path: /messages
+            pathType: Prefix
+            backend:
+              service:
+                name: message-service
+                port:
+                  number: 8002
+          - path: /feed
+            pathType: Prefix
+            backend:
+              service:
+                name: message-service
+                port:
+                  number: 8002
+          - path: /subscriptions
+            pathType: Prefix
+            backend:
+              service:
+                name: subscription-service
+                port:
+                  number: 8010
