@@ -1,13 +1,9 @@
-FROM python:3.11-slim
+FROM eclipse-temurin:17-jre
 
 WORKDIR /app
 
-COPY requirements.txt .
-
-RUN pip install --no-cache-dir -r requirements.txt
-
-COPY . .
+COPY target/message-service-1.0.0.jar app.jar
 
 EXPOSE 8002
 
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8002"]
+ENTRYPOINT ["java", "-jar", "app.jar"]

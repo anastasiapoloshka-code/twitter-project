@@ -1,0 +1,27 @@
+server:
+  port: 8002
+
+spring:
+  application:
+    name: message-service
+
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5433/messages_db}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+security:
+  jwt:
+    secret: ${SECRET_KEY}
+    expiration: 1800000
+
+services:
+  user-url: ${USER_SERVICE_URL:http://localhost:8000}
+  subscription-url: ${SUBSCRIPTION_SERVICE_URL:http://localhost:8010}
+  internal-api-key: ${INTERNAL_API_KEY}

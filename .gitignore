@@ -1,5 +1,31 @@
+# Python
 .venv/
 __pycache__/
-*.pyc
-.DS_Store
+*.py[cod]
+.pytest_cache/
+
+# Java / Maven
+**/target/
+*.class
+
+# Secrets
 .env
+.env.*
+!.env.example
+
+# macOS
+.DS_Store
+
+# IDE
+.idea/
+.vscode/
+
+# Database backups
+backups/
+
+# Downloaded Istio distribution
+istio-*/
+
+# Temporary test resources
+k8s/login-test.yaml
+k8s/backup/
